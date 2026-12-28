@@ -1,0 +1,663 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[width=160mm,top=24mm,bottom=26mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Exact Step-Size Thresholds for Two-Mode Hopkins Inverse Lithography on Periodic Binary Masks},
+  pdfauthor={Peiwei Wu and Qian Peng},
+  pdfsubject={Sharp descent bounds for synchronous projected gradient updates},
+  pdfkeywords={inverse lithography, binary masks, projected gradient descent, step size, integer certificates},
+  pdflang={en}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\dig}{\{0,1,2,3\}}
+\newcommand{\colword}[1]{\texttt{#1}}
+\newcommand{\pop}{\operatorname{popcount}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\score}{\mathcal{U}}
+\newcommand{\cost}{\mathcal{L}}
+\newcommand{\stepop}{T_{\eta}}
+\setlength{\parindent}{1.3em}
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.08}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+
+\title{\vspace{-2.6em}\LARGE\bfseries
+  Exact Step-Size Thresholds for Two-Mode Hopkins\\
+  Inverse Lithography on Periodic Binary Masks}
+\author{Peiwei Wu \qquad Qian Peng\thanks{Corresponding author. Email: \texttt{qianpeng@student.unimelb.edu.au}}}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+\begin{abstract}
+For a two-mode Hopkins model on periodic binary masks with two rows, we prove that the
+largest step size guaranteeing strict descent whenever the mask changes is
+\(1024/1003\) at every width \(N\ge8\) divisible by four. At width four the threshold
+is \(512/441\). All smaller positive steps are safe, and each larger step increases
+the loss for some mask. The projected gradient update acts simultaneously on all
+pixels and retains the old bit at a tie. Let \(F\) be half the sum of squared
+intensity errors against a period-four target. Over each safe interval, the decrease
+in \(8192F\) per changed bit has minimum \(497\) for \(N\ge8\) and \(138\) for
+\(N=4\). We prove the uniform bound by summing integer inequalities on a graph of
+overlapping columns. Explicit masks attain both bounds and show that the thresholds
+are sharp.
+\end{abstract}
+
+\section{The imaging model and the descent question}\label{sec:model}
+
+Inverse lithography seeks a mask whose image approximates a prescribed target
+\cite{poonawala}. The negative gradient gives a direction of descent when it is nonzero.
+Projection onto binary pixels replaces that direction by a set of bit flips. Several
+pixels can cross their midpoints together, and their effects on the image can overlap.
+For which step sizes does every such change reduce the loss?
+
+We study a synthetic two-mode instance of the quadratic imaging model associated
+with Hopkins \cite{hopkins}. Let \(x\in\bits^{2\times N}\), where \(N\ge4\) is divisible
+by four. Rows are indexed by \(r\in\{0,1\}\) and columns by \(j\) modulo \(N\).
+At site \((r,j)\) write \(X=x_{rj}\), \(L=x_{r,j-1}\), \(R=x_{r,j+1}\) and
+\(V=x_{1-r,j}\). The two real fields, the intensity and the target are
+\begin{equation}\label{eq:model}
+  P=4X+L+R+2V,\qquad Q=2(L-R),\qquad
+  I=\frac{P^2+Q^2}{64},\qquad
+  t_{rj}=\left\lfloor\frac{(j+r)\bmod 4}{2}\right\rfloor .
+\end{equation}
+Thus the target rows repeat \colword{0011} and \colword{0110}. On the input
+\((X,L,R,V)^\top\) the intensity matrix is \((aa^\top+bb^\top)/64\), with
+\(a=(4,1,1,2)^\top\) and \(b=(0,2,-2,0)^\top\). These two independent vectors
+give a positive semidefinite matrix of rank two.
+
+We use the unaveraged loss and its integer scaling
+\begin{equation}\label{eq:energy}
+  F(x)=\frac12\sum_{r,j}(I_{rj}-t_{rj})^2,\qquad
+  E(x)=8192F(x)=\sum_{r,j}\bigl(P_{rj}^2+Q_{rj}^2-64t_{rj}\bigr)^2 .
+\end{equation}
+Differentiate the real quartic \(F\) before restricting to binary inputs. For
+\(\eta>0\), form \(x-\eta\nabla F(x)\) and project each coordinate to the nearest
+bit, keeping its old value at an exact tie. Denote the result by \(y=\stepop x\).
+All derivatives use the same old mask. Write \(H(x,y)\) for the number of changed
+bits and call a step size \emph{safe} at width \(N\) if every \(x\) with
+\(y\ne x\) satisfies \(F(y)<F(x)\).
+
+\clearpage
+\section{Exact thresholds and integer scores}\label{sec:scores}
+
+\begin{theorem}\label{thm:main}
+For each allowed width \(N\), the safe step sizes form exactly the interval
+\((0,\eta_N]\). Throughout this interval,
+\begin{equation}\label{eq:descent}
+  E(x)-E(\stepop x)\ \ge\ C_N H(x,\stepop x),
+  \qquad
+  (\eta_N,C_N)=
+  \begin{cases}
+    (512/441,138), & N=4,\\
+    (1024/1003,497), & N\ge8 .
+  \end{cases}
+\end{equation}
+At each width some changing update attains equality at \(\eta_N\). For every
+\(\eta>\eta_N\) some mask strictly increases its loss. The bound with constant
+\(497\) also holds at width four for \(0<\eta\le1024/1003\). Iteration at a fixed
+safe step reaches a fixed point after at most
+\(\lfloor E(x^{(0)})/C_N\rfloor\) changing steps.
+\end{theorem}
+
+The common endpoint is therefore \(1024/1003\). The bound concerns the total
+decrease divided by the number of flips in a single simultaneous update.
+The proof first resolves width four by enumeration. A local inequality then
+establishes the common bound independently of width. Finally, two families of
+masks cover the entire range above the endpoints.
+
+\subsection{From the quartic to a strict integer comparison}
+
+For each site put \(e=P^2+Q^2-64t\), \(A=Pe\) and \(B=2Qe\). Let
+\(\ell,\rho,v\) be the left, right and vertical neighbors of site \(i\).
+Differentiating a summand gives
+\(d(e^2)=4e(P\,dP+Q\,dQ)\). The four affected summands give
+\begin{equation}\label{eq:score}
+  g_i=\tfrac14\partial_i E
+      =4A_i+2A_v+(A_\ell-B_\ell)+(A_\rho+B_\rho),
+  \qquad u_i=(2x_i-1)g_i .
+\end{equation}
+The minus sign occurs because \(i\) is the right neighbor of \(\ell\). Since
+\(\partial_i F=g_i/2048\), crossing the midpoint from either bit requires
+\begin{equation}\label{eq:flip}
+  y_i\ne x_i\quad\Longleftrightarrow\quad
+  \eta u_i>1024\quad\Longleftrightarrow\quad u_i>\lambda,
+  \qquad \lambda=1024/\eta .
+\end{equation}
+All scores \(u_i\) are integers. In particular a score equal to the cutoff
+\(\lambda\) leaves the corresponding bit unchanged.
+
+\subsection{Locality and the step-size intervals}
+
+Encode column \(j\) by \(x_{0j}+2x_{1j}\in\dig\). A string lists digits in
+increasing column order starting at column zero. Its integer encoding has bit
+\(2j+r\) equal to \(x_{rj}\). Thus the string \colword{23320000} represents
+\(2+3\cdot4+3\cdot4^2+2\cdot4^3=190\).
+
+At phase \(h=j\bmod4\), let \(\cost_h(c,d,e)\) be the contribution of the
+middle column to \(E\). Let \(\score_h(b,c,d,e,f)\) be the pair of scores
+in column \(d\), in row order. The loss uses three columns and the scores use
+five. Enumerating the four phases and \(4^5\) words gives 483 distinct positive
+scores. Every word occurs at every phase for \(N\ge8\). At \(N=4\) the first
+and fifth digits must agree, which leaves 221 distinct positive scores.
+
+Write the positive scores as \(s_1>\cdots>s_k\), put \(s_{k+1}=0\), and
+interpret \(1024/0\) as \(+\infty\). The update is the identity through
+\(\eta=1024/s_1\). For finite positive steps thereafter,
+\begin{equation}\label{eq:interval}
+   \frac{1024}{s_i}<\eta\le\frac{1024}{s_{i+1}}
+   \quad\Longrightarrow\quad
+   \text{the flipped sites are precisely those with }u\ge s_i .
+\end{equation}
+For \(N\ge8\) the consecutive scores around the common endpoint are \(1005,1003,995\). Section~\ref{sec:unsafe} shows that the first
+unsafe interval at these widths is \((1024/1003,1024/995]\). There is no least
+unsafe real step. Appendix~\ref{sec:lists} lists every breakpoint.
+
+\clearpage
+\section{Exhaustive calculations at widths four and eight}\label{sec:finite}
+
+\subsection{An independent derivative calculation}
+
+Fix a five-column word and add a real offset \(z\) to one bit in its middle
+column. Let \(f(z)\) sum the three affected column losses. Every other term
+of \(E\) is independent of \(z\). Checking the monomials of degrees zero through
+four gives
+\[
+  f(-2)-8f(-1)+8f(1)-f(2)=12f'(0).
+\]
+Consequently the old sign \(2x_i-1\) times the left side divided by 48
+recovers \(u_i\) exactly. This gives a second calculation of all
+\(4\cdot4^5\cdot2=8192\) local scores. At width four the repeated outer
+digit never repeats the differentiated center. For every mask at widths
+four and eight, the local scores agree with \eqref{eq:score} and the sum
+of local losses agrees with \eqref{eq:energy}. The two scans cover every
+admissible word at each phase.
+
+\subsection{Enumerating changes without sampling step sizes}
+
+For an old mask \(x\), group its sites by positive score. As \(\eta\) increases,
+the groups enter the flip set in descending score order. Call any nonempty
+initial sequence of these groups a \emph{prefix}, and call the last score
+in it the \emph{entering score}. The calculation uses a separate
+energy table for each width. Here \(\oplus\) denotes bitwise exclusive or.
+
+\begin{quote}
+\small
+Fix \(N\in\{4,8\}\). Compute \(E[x]\) and \(u[x]\) for every integer \(0\le x<4^N\).\\
+For each such \(x\), set \(y=x\).\\
+\hspace*{1.3em}For each distinct positive \(v\) in \(u[x]\), in decreasing order,\\
+\hspace*{2.6em}set \(y\gets y\oplus\sum_{i:\,u_i[x]=v}2^i\),\\
+\hspace*{2.6em}record \(\bigl(v,E[x]-E[y],\pop(x\oplus y)\bigr)\).
+\end{quote}
+
+For each old mask every changing output occurs once in the scan. Breakpoints
+of other masks leave this list unchanged. Let \(b\) be the largest entering score of a record
+with nonpositive drop. At \(\lambda\ge b\) only scores \(v>b\) can enter.
+Conversely, each prefix ending at \(v>b\) occurs for \(\lambda=v-1\ge b\).
+Thus the smallest ratio of drop to flips over these prefixes is the sharp
+bound on \(0<\eta\le1024/b\). Ratios can be compared by cross multiplication.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & \(N=4\) & \(N=8\)\\
+\midrule
+Masks & 256 & 65,536\\
+Nonempty prefixes & 1,251 & 650,813\\
+Boundary score \(b\) & 882 & 1003\\
+Distinct entering scores above \(b\) & 86 & 151\\
+Prefixes entering above \(b\) & 369 & 160,964\\
+Prefixes entering at \(b\) & 8 & 992\\
+\quad Of these, nonpositive drops & 4 & 264\\
+\quad Of these, strict increases & 4 & 264\\
+Minimum drop per flip for \(v>b\) & 138 & 497\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This proves the lower bound at width four through \(1024/882=512/441\).
+The width-eight calculation identifies the candidate common endpoint.
+To prove that no larger width lowers it, we next replace whole masks by
+overlapping windows of fixed length.
+
+\clearpage
+\section{From periodic masks to closed walks}\label{sec:walks}
+
+Fix \(\lambda>0\). Computing the new loss in one column requires the updated
+digits in that column and its two neighbors. Each of those updates reads five
+old digits. Their union is a window of seven columns. The overlap between
+successive windows determines the state of a finite directed graph.
+
+\subsection{States and edge weights}
+
+Let a vertex consist of a phase modulo four and six digits in \(\dig\).
+For each possible seventh digit \(g\), include the edge
+\begin{equation}\label{eq:edge}
+  s=(h,a,b,c,d,e,f)\ \longrightarrow\ t=(h+1,b,c,d,e,f,g).
+\end{equation}
+Here and below phase arithmetic is modulo four. The central digit \(d\)
+has phase \(h\). There are \(4\cdot4^6=16\,384\) vertices and \(65\,536\)
+edges. The three pairs of scores needed on this edge are
+\[
+  \score_{h-1}(a,b,c,d,e),\qquad
+  \score_h(b,c,d,e,f),\qquad
+  \score_{h+1}(c,d,e,f,g).
+\]
+Use \eqref{eq:flip} on these pairs to form \(c',d',e'\), respectively. The
+edge records the change in the center loss and the number of bits changed
+at the center,
+\begin{equation}\label{eq:charge}
+ D=\cost_h(c',d',e')-\cost_h(c,d,e),\qquad
+ m=\pop(d\oplus d').
+\end{equation}
+In particular, \(c'\) and \(d'\) are determined at the source vertex, while
+\(d'\) and \(e'\) are determined at the destination.
+
+\begin{lemma}\label{lem:walk}
+Periodic masks give closed walks, and every nonempty closed walk reconstructs
+a mask of an allowed width. Along the walk,
+\(\sum D=E(y)-E(x)\) and \(\sum m=H(x,y)\).
+\end{lemma}
+
+\begin{proof}
+Reading the windows of a periodic mask gives the edges in order. Conversely,
+the phase forces the length of a closed walk to be divisible by four. Rotate
+to start at phase zero and repeat the walk in both directions. The shift in
+\eqref{eq:edge} forces the digit at any offset of a window to equal the center
+digit that many steps away. The centers therefore reproduce the entire walk,
+even at length four. Each occurrence of an updated digit uses the same five
+old digits and phase. Summing \eqref{eq:charge} counts each column once.
+\end{proof}
+
+\subsection{Detecting equality as well as an increase}
+
+Set \(M=16\,385\) and \(w=MD+\ind_{\{m>0\}}\). A changed mask with
+nondecreasing energy gives a walk of positive total weight, including when
+the energy is unchanged. Splitting at repeated vertices preserves total
+weight, so at least one simple cycle has positive weight.
+
+Conversely, a simple cycle has length at most \(16\,384\). If its total
+\(D\) were negative, integrality would give \(\sum w\le-M+16\,384<0\).
+If no bit changed, all the \(D\)'s would vanish. Thus a positive simple
+cycle reconstructs a changed mask of nondecreasing energy. This proves the
+equivalence between failure at some allowed width and a positive simple
+cycle. Only the reverse implication uses the length bound.
+
+For the quantitative claim we seek a vertex function \(\Phi_\lambda\) such
+that every edge satisfies
+\begin{equation}\label{eq:potential}
+   D+497m\ \le\ \Phi_\lambda(t)-\Phi_\lambda(s).
+\end{equation}
+Summing around any closed walk cancels the right side. By Lemma~\ref{lem:walk}
+this gives \eqref{eq:descent} with \(497\) in place of \(C_N\), for walks
+of arbitrary length. Multiplying \(\Phi_\lambda\) by \(M\) also gives a
+potential for \(w\), since \(497Mm\ge\ind_{\{m>0\}}\).
+
+\clearpage
+\section{An integer certificate for every width}\label{sec:certificate}
+
+\begin{proposition}\label{prop:bound}
+For \(\lambda\ge1003\), the function below satisfies \eqref{eq:potential} on every edge.
+\end{proposition}
+
+\subsection{The potential table}
+
+At \(s=(h,a,b,c,d,e,f)\) compute \(c',d'\) at the chosen cutoff. Use the
+tuple \((h,b,c,d,e,c',d')\). For phases \(0,3\) read the table directly.
+For phases \(1,2\), replace the tuple by
+\[
+  (1-h,S(e),S(d),S(c),S(b),S(d'),S(c')),
+  \qquad (S(0),S(1),S(2),S(3))=(0,2,1,3),
+\]
+then negate the value obtained. In the resulting tuple the key is the
+four-digit string \(c\,d\,c'\,d'\). Both parity tests below use the digits
+after replacement. Assign zero to every key that appears in neither
+the table nor the tests.
+
+\begin{center}
+\begin{tabular}{@{}cr@{\hspace{13pt}}cr@{\hspace{13pt}}cr@{\hspace{23pt}}cr@{\hspace{13pt}}cr@{}}
+\toprule
+\multicolumn{6}{c}{Phase \(0\)} & \multicolumn{4}{c}{Phase \(3\)}\\
+\cmidrule(r){1-6}\cmidrule(l){7-10}
+Key & Value & Key & Value & Key & Value & Key & Value & Key & Value\\
+\midrule
+\colword{0300} & \(700\) & \colword{0301} & \(1000\) & \colword{0302} & \(700\) & \colword{0301} & \(615\) & \colword{1030} & \(-1000\)\\
+\colword{1110} & \(1079\) & \colword{1310} & \(1000\) & \colword{1312} & \(2000\) & \colword{1131} & \(-1000\) & \colword{1232} & \(-1000\)\\
+\colword{2120} & \(500\) & \colword{2220} & \(-200\) & \colword{2300} & \(1000\) & \colword{1311} & \(1000\) & \colword{1333} & \(-2000\)\\
+\colword{2320} & \(1000\) & \colword{2322} & \(1000\) & \colword{3010} & \(-100\) & \colword{2320} & \(2000\) & \colword{2321} & \(1100\)\\
+\colword{3110} & \(1150\) & \colword{3111} & \(70\) & \colword{3130} & \(1000\) & \colword{3230} & \(500\) & \colword{3330} & \(2000\)\\
+\colword{3210} & \(-161\) & \colword{3230} & \(-1000\) & \colword{3310} & \(1000\) & \colword{3331} & \(700\) & &\\
+\colword{3332} & \(1000\) & & & & & & & &\\
+\bottomrule
+\end{tabular}
+\end{center}
+Two entries require one extra bit each. In phase \(0\), key
+\colword{3300} has value \(3800\) for even \(e\) and \(3500\) for odd \(e\).
+In phase \(3\), key \colword{1310} has value \(2100\) for even \(b\) and
+\(1500\) for odd \(b\).
+
+For example, at phase \(0\) and \(\lambda=1003\), window \colword{0011300}
+takes \colword{113} to \colword{102}. Source key \colword{1110} gives \(1079\).
+The destination reduces to phase \(0\), key \colword{3210}, with reversed sign,
+giving \(161\). Here \(D+497m=-1415+497=161-1079\), so the inequality is tight.
+
+\subsection{Checking all cutoffs at once}
+
+\begin{proof}[Proof of Proposition~\ref{prop:bound}]
+For a fixed edge the cutoff affects the two vertex values and the left side of
+\eqref{eq:potential} only through \(c',d',e'\). Let \(A\) consist of the
+distinct scores strictly above \(1003\) among the six scores of the three
+columns. The unchanged triple occurs at \(\max(A\cup\{1003\})\). Each
+nonempty prefix ending at \(v\in A\) occurs at \(v-1\), by integrality.
+These choices exhaust the possible outputs, including all ties.
+
+For each phase and each of the \(4^7\) words, loop over exactly these
+cutoffs. For a digit \(z\) with scores \((u_0,u_1)\), compute
+\(z'=z\oplus\ind_{\{u_0>\lambda\}}\oplus(2\ind_{\{u_1>\lambda\}})\).
+Evaluate the table at \((h,b,c,d,e,c',d')\) and
+\((h+1,c,d,e,f,d',e')\), using the same cutoff. Subtract the first value and
+\(D+497m\) from the second. The counts and minima of this integer slack are
+\begin{center}
+\begin{tabular}{@{}crrr@{}}
+\toprule
+Phase & Outputs checked & Zero slack & Minimum slack\\
+\midrule
+0 & 33,348 & 16,896 & 0\\
+1 & 33,216 & 16,700 & 0\\
+2 & 26,696 & 16,896 & 0\\
+3 & 33,216 & 16,700 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+All \(126\,476\) slacks are nonnegative, proving the claim.
+\end{proof}
+
+\clearpage
+\section{A second verification and two limits of the argument}\label{sec:controls}
+
+\subsection{Constructing potentials separately for each interval}
+
+One can verify \eqref{eq:potential} without the table. For each of the 151
+entering scores \(q>1003\), flip every site with \(u\ge q\) and set
+\(W=D+497m\). Order edges lexicographically by \((h,a,b,c,d,e,f,g)\).
+With these digits read as a base-four number \(i\), the source index is
+\(\lfloor i/4\rfloor\) and the destination index is
+\(4096((h+1)\bmod4)+(i\bmod4096)\). For each \(q\) start afresh.
+
+\begin{quote}
+\small
+Set \(p(s)=0\) for every vertex \(s\).\\
+Repeat the following sweep three times.\\
+\hspace*{1.3em}For each edge \(s\to t\) in order, set
+\(p(t)\gets\max\{p(t),p(s)+W(s,t)\}\) in place.\\
+With \(p\) now fixed, check \(p(t)\ge p(s)+W(s,t)\) on every edge.
+\end{quote}
+
+The last pass verifies \(151\cdot65\,536=9\,895\,936\) inequalities with
+no violations. The largest generated value of \(p\) is \(7488\). The identity
+interval uses \(p=0\). Three sweeps supply candidate values. The final
+read-only pass proves their validity without any assumption of convergence.
+
+\subsection{Why the potential retains an outer digit}
+
+At \(\lambda=1003\), suppose the value at the source were restricted to
+\(p(h,c,d,c',d')\). The eight windows below are individually realizable.
+Their old triples overlap cyclically in two digits, as do their new triples.
+The phases also agree across each overlap.
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Phase & Seven old digits & Old triple & New triple & \(D+497m\)\\
+\midrule
+0 & \colword{3200013} & \colword{000} & \colword{000} & \(0\)\\
+1 & \colword{2000133} & \colword{001} & \colword{001} & \(0\)\\
+2 & \colword{0001330} & \colword{013} & \colword{010} & \(2078\)\\
+3 & \colword{0013302} & \colword{133} & \colword{100} & \(1666\)\\
+0 & \colword{0333322} & \colword{333} & \colword{000} & \(-7198\)\\
+1 & \colword{1033200} & \colword{332} & \colword{002} & \(1666\)\\
+2 & \colword{0332000} & \colword{320} & \colword{020} & \(2078\)\\
+3 & \colword{3320001} & \colword{200} & \colword{200} & \(0\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the restricted potential the right sides of \eqref{eq:potential} would
+sum to zero, yet the last column sums to \(290\). The fourth window ends
+in \colword{013302} and the fifth begins with \colword{033332}, so the
+windows do not form a walk in \eqref{eq:edge}. In fact, the old string
+\colword{00133320} updates to \colword{00110220}, whereas the new triples
+in the table describe \colword{00100020}. The two parity tests in
+Section~\ref{sec:certificate} retain information lost by this restriction.
+
+\subsection{Why the simultaneous decision matters}
+
+At width eight and \(\lambda=1003\), the mask \colword{33200001} has
+score pairs \((3058,2599)\) and \((1639,1010)\) in its first two columns.
+All remaining scores are at most \(803\). The full update changes the mask
+to \colword{00200001} and lowers \(E\) from \(30\,728\) to \(27\,524\).
+Flipping only the two qualifying bits of column \(1\) gives \colword{30200001}
+with energy \(30\,822\), an increase of \(94\). Thus even at the common
+endpoint, selecting a subset of the prescribed flips can raise the loss.
+This example keeps the scores fixed throughout the selection.
+
+\clearpage
+\section{Counterexamples beyond the endpoints}\label{sec:unsafe}
+
+\subsection{What happens at a tie}
+
+At width four, mask \(62\) has digits \colword{2330} and score pairs
+\[
+  (-782,666),\quad(1454,882),\quad(-174,-454),\quad(266,90).
+\]
+At \(\lambda=882\) it becomes \(58\), lowering \(E\) from \(7558\) to
+\(6212\). For \(666\le\lambda<882\) it becomes \(50\), raising \(E\) to
+\(8962\). Counting the tie as a flip would therefore invalidate the endpoint.
+
+At width eight use mask \(190\), with digits \colword{23320000}. The table
+gives the walk in \eqref{eq:edge} and its charges for \(683\le\lambda<1003\).
+Each appended digit shifts the window to the next state.
+\begin{center}
+\begin{tabular}{@{}rcccrrr@{}}
+\toprule
+\(j\) & Phase & Six old digits & Append & Score pair & \(D\) & \(m\)\\
+\midrule
+0 & 0 & \colword{000233} & 2 & \((-605,683)\) & \(-738\) & 0\\
+1 & 1 & \colword{002332} & 0 & \((1454,1003)\) & \(816\) & 2\\
+2 & 2 & \colword{023320} & 0 & \((-82,107)\) & \(784\) & 0\\
+3 & 3 & \colword{233200} & 0 & \((355,299)\) & \(0\) & 0\\
+4 & 0 & \colword{332000} & 0 & \((-61,-49)\) & \(0\) & 0\\
+5 & 1 & \colword{320000} & 2 & \((0,15)\) & \(0\) & 0\\
+6 & 2 & \colword{200002} & 3 & \((0,15)\) & \(0\) & 0\\
+7 & 3 & \colword{000023} & 3 & \((3,-49)\) & \(0\) & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At \(\lambda=1003\) only bit \(2\) flips, so \(190\to186\) and the energy
+falls from \(23\,816\) to \(22\,470\). Just below this cutoff, bits \(2\)
+and \(3\) flip together, giving \(190\to178\) with energy \(24\,678\).
+The first three column costs change from \((1010,2809,121)\) to
+\((272,3625,905)\). The simple cycle has
+\(\sum D=862\) and \(\sum w=16\,385\cdot862+1=14\,123\,871\).
+It covers the first unsafe interval in \eqref{eq:interval}. In particular,
+at \(\eta=1024/1002\) this cycle is shortest possible, since width four
+is safe at that step.
+
+\subsection{Zero padding and repetition}
+
+Keep the digits of \(190\) and append zeros to reach any allowed \(N\ge8\).
+The support is in columns \(0\) through \(3\). Centers within two columns of
+the periodically repeated support lie in disjoint translates of \([-2,5]\)
+by multiples of \(N\). Their phases and score pairs are unchanged from width
+eight. Every other center sees five zero columns and has zero scores. For
+\(683\le\lambda<1003\), only column \(1\) changes, so the same three
+column costs give an increase of \(862\), including when \(8\nmid N\).
+
+To cover \(0<\lambda<882\), use mask \(126\) at width four. Its digits
+are \colword{2331}, its energy is \(5508\), and its scores are
+\((-670,772),(1548,882),(114,-244),(-508,98)\). Applying \eqref{eq:flip} gives
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Cutoff \(\lambda\) & New mask & New \(E\) & Increase\\
+\midrule
+\([772,882)\) & 114 & 6436 & 928\\
+\([114,772)\) & 112 & 5830 & 322\\
+\([98,114)\) & 96 & 10,884 & 5376\\
+\((0,98)\) & 224 & 10,950 & 5442\\
+\bottomrule
+\end{tabular}
+\end{center}
+Repeating the four columns \(N/4\) times preserves the phase and scores.
+The increase scales by \(N/4\). At width four this covers every \(\lambda<882\). At larger
+widths, the intervals \((0,882)\) and \([683,1003)\) cover \((0,1003)\).
+Hence universal descent never returns above either threshold, even if
+a particular mask improves again at a larger step.
+
+\clearpage
+\section{Sharp descent and finite termination}\label{sec:finish}
+
+\subsection{Masks attaining the bounds}
+
+At width four take \(245\), or \colword{1133}. Its scores are
+\((1158,-798),(774,226),(62,-82),(958,1454)\).
+At \(\lambda=882\) the three qualifying bits give mask \(52\).
+The energy drop is \(8292-7878=414=3\cdot138\).
+
+For every allowed \(N\ge8\) take \(3392\). Its only nonzero digits are
+\(1,1,3\) in columns \(3,4,5\), respectively. At centers \(1\) through \(7\)
+the score pairs are
+\[
+ \begin{gathered}
+ (-177,0),\quad(271,110),\quad(-763,331),\quad(1210,-428),\\
+ (1069,-134),\quad(195,522),\quad(-177,-177).
+ \end{gathered}
+\]
+All other pairs vanish by the radius-two argument of Section~\ref{sec:unsafe}.
+At \(\lambda=1003\), two bits flip and the new mask is \(2112\).
+At width eight the energy falls from \(29\,030\) to \(28\,036\).
+Only columns \(3\) through \(6\) contribute to the difference. Their costs
+change from \((1241,1465,3593,6962)\) to \((2320,50,2320,7577)\) at every
+such width. The drop is therefore \(994=2\cdot497\).
+
+\subsection{Iteration at a fixed step size}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:main}]
+Section~\ref{sec:finite} gives the width-four bound, and
+Proposition~\ref{prop:bound} with Lemma~\ref{lem:walk} gives the common
+bound. Section~\ref{sec:unsafe} excludes all larger steps. The two masks
+above establish sharpness. For fixed safe \(\eta\), sum \eqref{eq:descent}
+along \(x^{(k+1)}=\stepop x^{(k)}\). For any \(K\ge1\) we obtain
+\[
+  C_N\sum_{k=0}^{K-1} H(x^{(k)},x^{(k+1)})
+  \le E(x^{(0)})-E(x^{(K)})\le E(x^{(0)}).
+\]
+Each changing step consumes at least one flip, and a step without a flip
+is a fixed point. This proves the bound even for the total number of
+flips counted with multiplicity.
+\end{proof}
+
+A bound depending only on width follows from \(P^2+Q^2\le64\).
+If \(L=R\), then \(Q=0\) and \(P\le8\). Otherwise \(P\le7\) and \(Q^2=4\).
+Thus each squared residual in \(E\) is at most \(4096\), giving \(E\le8192N\).
+A fixed point need not minimize the loss. At width four the zero mask has
+zero scores and energy \(16\,384\), whereas mask \(245\) has energy \(8292\).
+
+\paragraph{Reproducibility.}
+The companion script \texttt{verify.py} reproduces the finite checks,
+both potential calculations and the counterexamples. It requires Python 3.9
+or later and uses only the standard library.
+
+\paragraph{AI Disclosure.}
+Peiwei Wu and Qian Peng conceived the research program, formulated the conceptual framework, algorithmic design, and experimental methodology, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{2}
+\small
+\bibitem{poonawala}
+A.~Poonawala and P.~Milanfar, Mask design for optical microlithography---an inverse imaging problem,
+\emph{IEEE Transactions on Image Processing} \textbf{16} (2007), 774--788.
+\href{https://doi.org/10.1109/TIP.2006.891332}{doi:10.1109/TIP.2006.891332}.
+\bibitem{hopkins}
+H.~H.~Hopkins, On the diffraction theory of optical images,
+\emph{Proceedings of the Royal Society of London. Series A} \textbf{217} (1953), 408--432.
+\href{https://doi.org/10.1098/rspa.1953.0071}{doi:10.1098/rspa.1953.0071}.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Exact flip thresholds in increasing order}\label{sec:lists}
+
+Each entry \(s\) represents the rational number \(1024/s\). Read from left to
+right, then down. A site with score \(s\) flips exactly when the step exceeds its listed
+threshold. The lists come from the five-column enumeration in
+Section~\ref{sec:scores}. The option \texttt{--thresholds} prints reduced fractions.
+
+\subsection*{Widths \(N\ge8\) divisible by four (483 values)}
+{\small
+\begin{verbatim}
+3655 3584 3534 3463 3205 3134 3058 3051 3006 2987 2930 2899 2885 2828 2734 2689
+2663 2631 2618 2599 2573 2572 2560 2528 2514 2510 2478 2451 2443 2439 2426 2381
+2309 2295 2251 2250 2238 2234 2162 2155 2149 2130 2122 2113 2110 2091 2085 2057
+2034 2012 2002 1989 1975 1882 1875 1837 1805 1804 1793 1787 1773 1760 1756 1722
+1710 1658 1639 1626 1622 1618 1613 1609 1607 1595 1577 1575 1550 1548 1547 1536
+1504 1486 1454 1439 1427 1422 1415 1402 1399 1383 1375 1357 1355 1354 1338 1315
+1289 1286 1280 1274 1257 1253 1244 1234 1226 1222 1217 1210 1203 1201 1189 1188
+1184 1167 1158 1157 1151 1146 1145 1139 1130 1129 1123 1122 1121 1114 1113 1108
+1107 1106 1099 1094 1087 1086 1082 1079 1069 1063 1056 1053 1050 1046 1037 1036
+1031 1028 1026 1018 1010 1009 1005 1003  995  994  992  989  988  978  973  967
+ 965  958  950  949  946  942  939  937  934  932  928  921  909  902  897  882
+ 879  875  871  864  863  858  852  847  843  841  837  826  822  819  807  803
+ 799  794  790  781  780  779  778  774  772  768  763  757  755  746  738  737
+ 736  729  727  722  717  702  698  692  691  687  686  683  682  681  678  676
+ 672  666  659  657  654  653  651  646  645  643  636  631  626  617  611  609
+ 608  602  598  594  587  583  582  581  574  571  570  569  567  562  559  554
+ 545  543  538  537  534  527  526  525  522  519  517  516  512  511  506  505
+ 503  501  491  490  486  482  481  480  479  474  473  462  459  458  455  454
+ 453  451  447  446  445  443  442  439  438  437  436  435  434  433  431  428
+ 422  420  417  416  413  410  409  407  402  401  399  394  391  387  381  380
+ 378  377  373  370  367  362  361  357  355  354  352  351  349  346  345  343
+ 340  338  333  331  330  325  321  317  310  306  305  303  299  298  297  293
+ 291  289  288  287  286  285  283  282  281  278  274  271  267  266  265  263
+ 261  260  259  258  256  253  251  250  245  243  242  241  239  238  233  227
+ 226  225  224  221  220  217  210  209  207  205  203  202  199  198  197  195
+ 190  189  187  183  182  181  180  178  177  175  172  170  167  166  164  163
+ 161  160  154  153  150  146  145  141  139  138  134  133  131  130  127  125
+ 124  119  118  117  114  111  110  107  106  103   99   98   97   96   91   90
+  89   86   84   83   82   79   70   67   63   62   61   59   55   50   45   43
+  41   39   35   33   32   30   26   25   23   22   18   15   14   12   10    5
+   3    2    1
+\end{verbatim}
+}
+
+\subsection*{Width four (221 values)}
+{\small
+\begin{verbatim}
+3584 3534 3134 3058 3006 2930 2828 2734 2618 2572 2560 2528 2514 2510 2478 2426
+2250 2238 2234 2162 2130 2122 2110 2034 2012 2002 1882 1804 1760 1756 1722 1710
+1658 1626 1622 1618 1550 1548 1536 1504 1486 1454 1422 1402 1354 1338 1286 1280
+1274 1244 1234 1226 1222 1210 1188 1184 1158 1146 1130 1122 1114 1108 1106 1094
+1086 1082 1056 1050 1046 1036 1028 1026 1018 1010  994  992  988  978  958  950
+ 946  942  934  932  928  902  882  864  858  852  826  822  794  790  780  778
+ 774  772  768  746  738  736  722  702  698  692  686  682  678  676  672  666
+ 654  646  636  626  608  602  598  594  582  574  570  562  554  538  534  526
+ 522  516  512  506  490  486  482  480  474  462  458  454  446  442  438  436
+ 434  428  422  420  416  410  402  394  380  378  370  362  354  352  346  340
+ 338  330  310  306  298  288  286  282  278  274  266  260  258  256  250  242
+ 238  226  224  220  210  202  198  190  182  180  178  172  170  166  164  160
+ 154  150  146  138  134  130  124  118  114  110  106   98   96   90   86   84
+  82   70   62   50   32   30   26   22   18   14   12   10    2
+\end{verbatim}
+}
+
+\end{document}

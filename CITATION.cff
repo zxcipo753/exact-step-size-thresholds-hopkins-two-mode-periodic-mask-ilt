@@ -1,0 +1,34 @@
+cff-version: "1.2.0"
+message: "Please cite this article when using the results or the companion verification script."
+type: software
+title: "Exact Step-Size Thresholds for Two-Mode Hopkins Inverse Lithography on Periodic Binary Masks"
+authors:
+  - family-names: "Wu"
+    given-names: "Peiwei"
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - family-names: "Peng"
+    given-names: "Qian"
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+    email: "qianpeng@student.unimelb.edu.au"
+version: "1.0.0"
+date-released: "2026-12-28"
+repository-code: "https://github.com/zxcipo753/exact-step-size-thresholds-hopkins-two-mode-periodic-mask-ilt"
+license: "CC-BY-4.0"
+abstract: >-
+  For a two-mode Hopkins model on periodic binary masks with two rows, we prove that the
+  largest step size guaranteeing strict descent whenever the mask changes is 1024/1003
+  at every width N ≥ 8 divisible by four. At width four the threshold is 512/441. All
+  smaller positive steps are safe, and each larger step increases the loss for some
+  mask. The projected gradient update acts simultaneously on all pixels and retains the
+  old bit at a tie. Let F be half the sum of squared intensity errors against a
+  period-four target. Over each safe interval, the decrease in 8192F per changed bit has
+  minimum 497 for N ≥ 8 and 138 for N = 4. We prove the uniform bound by summing integer
+  inequalities on a graph of overlapping columns. Explicit masks attain both bounds and
+  show that the thresholds are sharp.
+keywords:
+  - "inverse lithography"
+  - "Hopkins imaging"
+  - "binary masks"
+  - "projected gradient descent"
+  - "step-size thresholds"
+  - "integer certificates"
